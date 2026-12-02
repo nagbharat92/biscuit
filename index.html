@@ -3,63 +3,95 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="light">
+    <meta name="color-scheme" content="light dark">
     <meta name="description" content="Biscuit, a pixel art tool for our games.">
     <title>Biscuit</title>
     <link rel="icon" href="data:,">
     <link rel="preload" href="./fonts/Silkscreen-Regular.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="./design-system/tokens.css">
+    <link rel="stylesheet" href="./design-system/components.css">
     <link rel="stylesheet" href="./style.css">
-    <script src="./app.js" defer></script>
+    <link rel="stylesheet" href="./workbench.css">
+    <script src="./app.js" type="module"></script>
   </head>
   <body>
-    <header class="site-header">
-      <h1><a class="wordmark" href="./">Biscuit</a></h1>
-      <p class="tagline">A pixel art tool for our games.</p>
-    </header>
+    <div class="screen" id="home-screen">
+      <main class="page-container page-content">
+        <div id="home-projects-slot"></div>
+        <input type="file" id="backup-input" accept=".biscuit,application/json" hidden>
+      </main>
+    </div>
 
-    <main>
-      <form>
-        <fieldset aria-describedby="depth-help">
-          <legend>Color depth</legend>
-          <p id="depth-help" class="field-help">Same character. Different palettes.</p>
-
-          <div class="choices">
-            <label class="choice">
-              <span class="choice-heading">
-                <span>1-bit</span>
-                <input type="radio" name="bit-depth" value="1" aria-label="1-bit, up to 2 colors">
-              </span>
-              <canvas width="64" height="64" data-depth="1" aria-hidden="true"></canvas>
-              <span class="color-count">2 colors</span>
-            </label>
-            <label class="choice">
-              <span class="choice-heading">
-                <span>2-bit</span>
-                <input type="radio" name="bit-depth" value="2" aria-label="2-bit, up to 4 colors">
-              </span>
-              <canvas width="64" height="64" data-depth="2" aria-hidden="true"></canvas>
-              <span class="color-count">4 colors</span>
-            </label>
-            <label class="choice">
-              <span class="choice-heading">
-                <span>4-bit</span>
-                <input type="radio" name="bit-depth" value="4" aria-label="4-bit, up to 16 colors">
-              </span>
-              <canvas width="64" height="64" data-depth="4" aria-hidden="true"></canvas>
-              <span class="color-count">16 colors</span>
-            </label>
-            <label class="choice">
-              <span class="choice-heading">
-                <span>8-bit</span>
-                <input type="radio" name="bit-depth" value="8" aria-label="8-bit, up to 256 colors">
-              </span>
-              <canvas width="64" height="64" data-depth="8" aria-hidden="true"></canvas>
-              <span class="color-count">256 colors</span>
-            </label>
+    <section class="screen" id="welcome-screen" hidden>
+      <main class="page-container page-content">
+        <form class="style-picker" id="style-form" novalidate>
+          <fieldset class="choice-group" aria-describedby="maker-status">
+            <legend class="section-title">Pick a style</legend>
+            <div class="choices" id="style-choices"></div>
+          </fieldset>
+          <p class="selection visually-hidden" role="status" aria-live="polite" aria-atomic="true">1-bit selected. Up to 2 colors for your character.</p>
+          <div class="maker-actions">
+            <div id="start-making-slot"></div>
+            <p class="status" id="maker-status" role="status" aria-live="polite"></p>
           </div>
-        </fieldset>
-        <p class="selection visually-hidden" role="status" aria-live="polite" aria-atomic="true">No color depth selected yet.</p>
-      </form>
-    </main>
+        </form>
+      </main>
+    </section>
+
+    <section class="screen" id="project-screen" hidden>
+      <main class="page-container page-content">
+        <div id="project-notes-slot"></div>
+        <div id="project-artworks-slot"></div>
+      </main>
+    </section>
+
+    <section class="screen" id="settings-screen" hidden>
+      <main class="page-container page-content">
+        <div id="settings-general-slot"></div>
+        <div id="settings-storage-slot"></div>
+        <div id="settings-delete-slot"></div>
+      </main>
+    </section>
+
+    <section class="screen workbench" id="making-screen" aria-label="Artwork editor" hidden>
+      <h1 class="visually-hidden" id="editor-title">Artwork editor</h1>
+      <main class="workbench-body">
+        <section class="chat-panel" aria-labelledby="chat-heading">
+          <div class="workbench-context">
+            <p class="meta-text" id="workbench-project"></p>
+            <div id="workbench-name-slot"></div>
+            <div class="workbench-meta">
+              <p class="meta-text" id="workbench-style"></p>
+              <div id="save-status-slot"></div>
+            </div>
+          </div>
+          <div class="conversation" id="conversation">
+            <ol class="messages" id="messages" role="log" aria-label="Conversation" aria-live="polite"></ol>
+          </div>
+          <form class="composer" id="chat-form" novalidate>
+            <div class="references" id="references" hidden>
+              <p>References</p>
+              <ul class="reference-list" id="reference-list" aria-label="Attached references"></ul>
+            </div>
+            <div id="prompt-slot"></div>
+            <div class="action-group composer-actions" id="composer-actions"></div>
+            <div id="chat-status-slot"></div>
+          </form>
+          <input type="file" id="reference-input" accept="image/png" hidden>
+        </section>
+        <section class="canvas-panel" aria-labelledby="canvas-heading">
+          <h2 class="visually-hidden" id="canvas-heading">Canvas</h2>
+          <div class="artboard" id="artboard"></div>
+        </section>
+      </main>
+    </section>
+
+    <section class="screen" id="error-screen" hidden>
+      <main class="page-container page-content">
+        <p class="body-text" id="route-error"></p>
+        <div id="route-retry-slot"></div>
+      </main>
+    </section>
+    <p class="visually-hidden" id="route-status" role="status" aria-live="polite"></p>
   </body>
 </html>

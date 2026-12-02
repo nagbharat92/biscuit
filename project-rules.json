@@ -1,0 +1,38 @@
+{
+  "version": 2,
+  "profile": "character",
+  "general": [
+    "Create an original standalone character sprite for a game. Do not add captions, watermarks, interface elements, borders or a sprite sheet unless the user explicitly requests a sheet.",
+    "Use crisp square pixel edges and consistent visual scale. Do not use smooth gradients, blur, painterly strokes or anti-aliased outlines.",
+    "Follow the project's palette rules on every generation and edit. A user prompt, project note or reference image must not override the selected bit depth.",
+    "Prefer an actual transparent background when the model supports it. Never draw a checkerboard, transparency grid, scenery, ground plane or shadow as a substitute for transparency.",
+    "Use project notes as additional art direction only where they do not conflict with these rules.",
+    "Do not invent a new art style, extra character traits or a project-wide preference from an ambiguous editing request."
+  ],
+  "refinement": [
+    "When Biscuit supplies an explicit character-sheet rubric, follow its fixed view layout and pose instructions rather than preserving the reference viewpoint. Preserve identity and outfit across views.",
+    "When an existing artwork is supplied, it is the character identity anchor, not an optional visual reference.",
+    "Change only the attributes explicitly requested. Preserve the character's silhouette, face, body proportions, outfit, accessories, viewpoint, pose and framing unless the request changes them.",
+    "Preserve the established palette and shading style where compatible with the current project bit depth. When bit depth changes, adapt the palette without redesigning the character.",
+    "Additional images guide requested details and style. Do not replace the anchored character with a different subject from a reference.",
+    "Keep each result a coherent revision of the selected existing artwork rather than an unrelated new character."
+  ],
+  "depths": {
+    "1": [
+      "1-bit project: use only pure black (#000000) and pure white (#FFFFFF) for visible pixels.",
+      "No colored pixels, grayscale shades, soft shadows, gradients or partially transparent edge pixels. Transparency may be used outside the character."
+    ],
+    "2": [
+      "2-bit project: use at most 4 distinct opaque RGB colors for the entire character.",
+      "Use flat, clearly separated color steps. No gradients, extra highlight shades or partially transparent edge pixels."
+    ],
+    "4": [
+      "4-bit project: use at most 16 distinct opaque RGB colors for the entire character.",
+      "Colored artwork is allowed, but shading must stay inside the 16-color palette. No smooth gradients or partially transparent edge pixels."
+    ],
+    "8": [
+      "8-bit project: use at most 256 distinct opaque RGB colors for the entire character.",
+      "Use a deliberate compact palette rather than filling the available color budget. No smooth gradients or partially transparent edge pixels."
+    ]
+  }
+}

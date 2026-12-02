@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Design audit | Biscuit</title>
+    <meta name="description" content="Biscuit design-system cleanup: findings, changes, component rules, research and limitations.">
+    <link rel="icon" href="data:,">
+    <link rel="preload" href="./fonts/Silkscreen-Regular.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="./design-system/tokens.css">
+    <link rel="stylesheet" href="./design-system/components.css">
+    <link rel="stylesheet" href="./style.css">
+    <style>
+      .audit-document { font-size: var(--text-sm); line-height: 24px; }
+      .audit-document p, .audit-document ul, .audit-document ol { margin: 0; }
+      .audit-document h3 { margin: 0; font-size: var(--text-label); font-weight: 400; line-height: 28px; }
+      .audit-document li + li { margin-top: var(--space-2); }
+      .audit-document a:not(.pixel-button) { color: var(--ink); text-underline-offset: var(--space-1); }
+      .audit-document a:focus-visible { outline: var(--stroke) solid var(--ink); outline-offset: var(--space-1); }
+      .audit-document code { font: inherit; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: var(--space-1); }
+      .audit-toc { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+      .audit-table-scroll { min-width: 0; max-width: 100%; overflow: auto; scroll-padding: var(--space-4); }
+      .audit-table-scroll:focus-visible { outline: var(--stroke) solid var(--ink); outline-offset: var(--space-1); }
+      .audit-table { width: 100%; min-width: 720px; border-collapse: collapse; text-align: left; }
+      .audit-table th, .audit-table td { padding: var(--space-3) var(--space-4); border: var(--stroke) solid var(--ink); vertical-align: top; overflow-wrap: anywhere; }
+      .audit-table th { font-weight: 400; background: var(--ink); color: var(--paper); }
+      .audit-table td:first-child { min-width: 120px; }
+      .audit-table caption { padding-bottom: var(--space-3); text-align: left; }
+      .audit-note { padding-left: var(--space-4); border-left: var(--space-1) solid var(--ink); }
+      .audit-findings { display: grid; gap: var(--space-6); }
+      .audit-finding { display: grid; gap: var(--space-2); min-width: 0; }
+      .audit-rule { padding-top: var(--space-6); border-top: var(--stroke) solid var(--ink); }
+      @media print {
+        .audit-toc, .page-header-actions { display: none; }
+        .page-header { position: static; }
+        .audit-table-scroll { overflow: visible; }
+        .audit-table { min-width: 0; }
+      }
+    </style>
+    <script type="module">
+      import { createPageHeader, createLinkButton } from "./design-system/components.js";
+      import { initializeStickyHeaders } from "./design-system/sticky-headers.js";
+      const { header } = createPageHeader({
+        id: "audit-header", title: "Design audit", titleId: "audit-title",
+        backLabel: "Back to Biscuit", onBack: () => { location.href = "./"; },
+        actions: [createLinkButton({ label: "Components", href: "./components.html" })],
+      });
+      document.getElementById("audit-screen").prepend(header);
+      initializeStickyHeaders();
+    </script>
+  </head>
+  <body>
+    <div class="screen" id="audit-screen">
+      <main class="page-container page-content audit-document">
+        <section class="ds-section" aria-labelledby="summary-heading">
+          <h2 class="section-title" id="summary-heading">Cleanup report</h2>
+          <p class="meta-text">19 October 2026 / Local Biscuit implementation</p>
+          <p>The cleanup replaces page-by-page fixes with one small system: a shared content rail, predictable controls, reusable page composition, and one naming-dialog pattern. It retains the black-and-white pixel UI, Silkscreen font, transparent artwork, stacked rows and local-first project storage.</p>
+          <p class="audit-note">This report records the design cleanup. Existing project data and the IndexedDB schema were not reset. A subsequent local Foundry integration adds generation, editing and saved PNG versions; it does not add cloud sync or publish the app.</p>
+          <nav class="audit-toc" aria-label="Report sections">
+            <a class="pixel-button pixel-frame" href="#findings-heading">Findings</a>
+            <a class="pixel-button pixel-frame" href="#rules-heading">System rules</a>
+            <a class="pixel-button pixel-frame" href="#components-heading">Components</a>
+            <a class="pixel-button pixel-frame" href="#flows-heading">Naming flows</a>
+            <a class="pixel-button pixel-frame" href="#research-heading">Research</a>
+            <a class="pixel-button pixel-frame" href="#validation-heading">Validation</a>
+            <a class="pixel-button pixel-frame" href="#limits-heading">Limitations</a>
+          </nav>
+        </section>
+
+        <section class="ds-section" aria-labelledby="findings-heading">
+          <h2 class="section-title" id="findings-heading">Findings and changes</h2>
+          <p>Before-state evidence comes from the inspected implementation and the supplied UI examples. The design decisions below are generated recommendations implemented for Biscuit, not requirements claimed from external standards.</p>
+          <div class="audit-findings">
+            <article class="audit-finding">
+              <h3>1. Competing page widths</h3>
+              <p><strong>Before:</strong> Generic pages used a 1120px maximum, project lists used 880px, and settings overrode that with 640px. Moving between overview and settings changed the content edges.</p>
+              <p><strong>Fixed:</strong> Ordinary content and header contents now share <code>.page-container</code>, capped at 880px with 24px gutters. Home, style selection, project overview, settings, error and this report use it. The editor remains a deliberate full-bleed tool layout.</p>
+            </article>
+            <article class="audit-finding">
+              <h3>2. Inconsistent control heights</h3>
+              <p><strong>Before:</strong> A normal button was 44px high while a single-line field frame was 48px. Icon buttons, large buttons and reference controls used unrelated dimensions.</p>
+              <p><strong>Fixed:</strong> Default buttons, link buttons, icon buttons, name fields and style choices are 48px. Large 56px and compact 32px controls are explicit variants. Labels and error messages sit outside the measured field frame.</p>
+            </article>
+            <article class="audit-finding">
+              <h3>3. Browser validation bubbles</h3>
+              <p><strong>Before:</strong> Required inline fields and a <code>reportValidity()</code> call produced browser-owned popovers with non-pixel typography, colors and shapes.</p>
+              <p><strong>Fixed:</strong> Naming forms use <code>novalidate</code> and explicit validation. The shared field shows a crisp error message, an invalid frame, <code>aria-invalid</code>, an associated description and an alert. No application form calls <code>reportValidity()</code>.</p>
+            </article>
+            <article class="audit-finding">
+              <h3>4. Mandatory names embedded in lists</h3>
+              <p><strong>Before:</strong> New artwork expanded an input and a differently sized Create button between list rows. Creating a project also mixed its mandatory name into the style screen.</p>
+              <p><strong>Fixed:</strong> Both use the same naming dialog. The first creation row remains in each list. New project selects a style, then asks for its name before committing. New artwork asks for its name directly from its first row.</p>
+            </article>
+            <article class="audit-finding">
+              <h3>5. Renaming could autosave an invalid intermediate value</h3>
+              <p><strong>Before:</strong> Editing a mandatory project or artwork name inline could leave an empty value in the unsaved model, trigger storage validation failures and block navigation.</p>
+              <p><strong>Fixed:</strong> Settings and the chat sidebar display the last persisted name through a shared setting row. Rename opens the same validated dialog, and the visible model changes only after a successful transaction. Cancel leaves the original name intact.</p>
+            </article>
+            <article class="audit-finding">
+              <h3>6. Repeated header layouts</h3>
+              <p><strong>Before:</strong> Brand, new-project, overview, settings and chat headers had separate markup and alignment rules. The large sticky hero consumed substantially more height than other page headers.</p>
+              <p><strong>Fixed:</strong> A shared header owns title, optional Back, metadata, actions, status and the content rail. Headers share a 96px height on desktop and 128px at widths up to 600px. Primary titles stay inside it, with long titles visually truncated and available through their full accessible text and tooltip. Chat uses its level-two variant.</p>
+            </article>
+            <article class="audit-finding">
+              <h3>7. Ad hoc sticky offsets</h3>
+              <p><strong>Before:</strong> Chat scroll clearance included a fixed 94px value, while catalog headers relied on padding and negative-offset corrections.</p>
+              <p><strong>Fixed:</strong> Header and notice dimensions are measured for page scroll clearance. The chat clearance follows its actual header height. Catalog headers and footer sit outside the independently scrolling navigation and specimen regions, so content cannot peek above a title.</p>
+            </article>
+            <article class="audit-finding">
+              <h3>8. Sections and vertical spacing drifted</h3>
+              <p><strong>Before:</strong> Page margins, nested form margins and special-case storage/delete spacing accumulated independently.</p>
+              <p><strong>Fixed:</strong> Page content owns a 32px block rhythm. Shared sections own headings, optional descriptions, actions and content spacing. Settings no longer define a separate narrow layout or add duplicate section margins.</p>
+            </article>
+            <article class="audit-finding">
+              <h3>9. Styling a popup was unnecessary for four choices</h3>
+              <p><strong>Before:</strong> Artwork style used an operating-system dropdown. The closed field could be styled, but the opened menu did not reliably share the pixel UI.</p>
+              <p><strong>Fixed:</strong> Four fixed bit-depth choices now use one pixel-styled radio group. This avoids a custom combobox or popup implementation, keeps native arrow-key behavior and shares the 48px control size. It wraps by available space, including narrow catalog panes.</p>
+            </article>
+            <article class="audit-finding">
+              <h3>10. Feedback mixed state and presentation</h3>
+              <p><strong>Before:</strong> Autosave emitted full UI sentences, and callers compared those sentences to decide whether a save had completed.</p>
+              <p><strong>Fixed:</strong> Autosave emits <code>saved</code>, <code>saving</code>, <code>dirty</code> and <code>error</code>. A shared indicator renders concise labels, while the saved state retains an accessible explanation that storage is on this device.</p>
+            </article>
+            <article class="audit-finding">
+              <h3>11. Operational failures looked like invalid names</h3>
+              <p><strong>Risk identified during integration:</strong> A failed database write is not evidence that a correctly entered name is invalid.</p>
+              <p><strong>Fixed:</strong> Name validation uses field-level errors. Quota, conflict and other save failures remain inside the dialog as a separate notification, preserving the typed value without setting <code>aria-invalid</code> on a valid name. Retry does not close the dialog prematurely.</p>
+            </article>
+            <article class="audit-finding">
+              <h3>12. Pending dialog behavior needed its own state</h3>
+              <p><strong>Fixed:</strong> The naming dialog disables duplicate submission and cancellation only while the actual transaction is pending. It shows a stable-width Saving label and keeps focus inside the modal. Shared Tab-boundary cycling complements native inertness, including while controls are disabled. Idle Cancel and Escape restore the trigger; a destructive confirmation initially focuses Cancel.</p>
+            </article>
+            <article class="audit-finding">
+              <h3>13. Disabled and focused controls were inconsistent</h3>
+              <p><strong>Before:</strong> Default and disabled secondary buttons were hard to distinguish; some controls relied on a thicker frame while others had an outline.</p>
+              <p><strong>Fixed:</strong> Focus uses visible, crisp outlines with reserved clearance. Disabled buttons use a monochrome dashed treatment and a not-allowed cursor, not gray, transparency or an active-looking fill. Shared fields retain their dimensions when focused, disabled or invalid.</p>
+            </article>
+            <article class="audit-finding">
+              <h3>14. Pressing a style card could hide the 1-bit preview</h3>
+              <p><strong>Before:</strong> An unchecked card inverted its background during pointer press even though its monochrome artwork was redrawn only for a selection or theme change.</p>
+              <p><strong>Fixed:</strong> Inverse fill follows the actual checked state only. Press feedback changes the crisp frame instead. Background transparency and colored artwork pixels are preserved.</p>
+            </article>
+            <article class="audit-finding">
+              <h3>15. Explanatory copy competed with work</h3>
+              <p><strong>Fixed:</strong> The home "Saved locally" disclosure and the redundant settings style explanation were removed. Storage help remains in project settings; optional user-authored notes can still be disclosed. Save status is short. Errors and irreversible deletion consequences remain explicit.</p>
+            </article>
+            <article class="audit-finding">
+              <h3>16. Error and empty paths were not composed like normal pages</h3>
+              <p><strong>Fixed:</strong> A missing/unavailable page uses the same header, Back, content rail and Retry control. Empty projects still show a first New project row rather than a large decorative empty box. Global recovery notices align with the ordinary page rail.</p>
+            </article>
+            <article class="audit-finding">
+              <h3>17. The component catalog was missing real application patterns</h3>
+              <p><strong>Fixed:</strong> The catalog now previews headers, sections, setting rows, notices, save states, field errors, button/field alignment, naming dialogs, asynchronous failure, confirmation and row creation using the production factories. Existing controls, references, typography and artwork examples remain available.</p>
+            </article>
+            <article class="audit-finding">
+              <h3>18. Documentation and old UI rules had drifted</h3>
+              <p><strong>Fixed:</strong> The project rules now describe dialogs rather than inline mandatory names, the shared rail and control sizes, state-based autosave, first-row creation, component ownership and platform exceptions. Obsolete page-width, inline-form, dropdown and secondary-header styling was removed instead of left as competing alternatives.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="ds-section" aria-labelledby="rules-heading">
+          <h2 class="section-title" id="rules-heading">System rules</h2>
+          <div class="audit-table-scroll" tabindex="0" role="region" aria-label="Design token rules">
+            <table class="audit-table">
+              <thead><tr><th scope="col">Rule</th><th scope="col">Decision</th><th scope="col">Reason</th></tr></thead>
+              <tbody>
+                <tr><td>Ordinary content rail</td><td>880px maximum; 24px gutters</td><td>Identical content and header edges across management pages.</td></tr>
+                <tr><td>Page rhythm</td><td>32px between major blocks</td><td>One owner for spacing, not nested page-specific margins.</td></tr>
+                <tr><td>Default controls</td><td>48px</td><td>Buttons, links, icon buttons, fields and style choices align.</td></tr>
+                <tr><td>Explicit variants</td><td>56px large; 32px compact; rows at least 72px</td><td>Legitimate differences are named, not accidental padding effects.</td></tr>
+                <tr><td>Palette and shape</td><td>Black/white UI; one 4px pixel corner step</td><td>Preserves Biscuit's approved identity in both themes.</td></tr>
+                <tr><td>Names</td><td>Required, trimmed, limited to the existing 80-unit storage budget</td><td>Dialog validation agrees with the unchanged storage schema.</td></tr>
+                <tr><td>Names versus drafts</td><td>Confirm names; autosave notes, style and chat drafts</td><td>Do not persist invalid intermediate mandatory names.</td></tr>
+                <tr><td>Primary titles</td><td>Inside shared sticky headers</td><td>Identity, Back and related controls stay together.</td></tr>
+                <tr><td>Extra explanation</td><td>Adjacent disclosures</td><td>Minimal default presentation with discoverable detail.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="audit-note">The 880px rail, 48px controls and naming-dialog preference are product decisions for Biscuit. They are not requirements imposed by WCAG or the WAI dialog pattern.</p>
+        </section>
+
+        <section class="ds-section" aria-labelledby="components-heading">
+          <h2 class="section-title" id="components-heading">Component map</h2>
+          <div class="audit-table-scroll" tabindex="0" role="region" aria-label="Reusable component inventory">
+            <table class="audit-table">
+              <thead><tr><th scope="col">Layer</th><th scope="col">Shared source</th><th scope="col">Owns</th></tr></thead>
+              <tbody>
+                <tr><td>Tokens and containers</td><td><code>design-system/tokens.css</code></td><td>Theme, font, spacing, type, strokes, rail, gutters, controls, rows and layering.</td></tr>
+                <tr><td>Controls and fields</td><td><code>components.js</code> / <code>components.css</code></td><td>Buttons, link buttons, icon buttons, text/prompt fields, error association, radio controls and style choices.</td></tr>
+                <tr><td>Composition</td><td><code>createPageHeader</code>, <code>createSection</code>, <code>createSettingRow</code></td><td>Page identity/actions, consistent sections and persisted name/value actions.</td></tr>
+                <tr><td>Dialogs</td><td><code>createNameDialog</code>, <code>createConfirmDialog</code></td><td>One native modal shell, naming validation, pending state and confirmation presentation.</td></tr>
+                <tr><td>Feedback</td><td><code>createNotice</code>, <code>createSaveStatus</code>, <code>createStatus</code></td><td>Explicit recovery, concise save states and live feedback.</td></tr>
+                <tr><td>Lists and context</td><td><code>createItemRow</code>, <code>createDisclosure</code></td><td>Full-width create-first lists and optional explanations.</td></tr>
+                <tr><td>Artwork/chat pieces</td><td>Existing shared factories and <code>previews.js</code></td><td>Style cards, original previews, references, messages and truthful empty states.</td></tr>
+                <tr><td>Behavioral utilities</td><td><code>autosave.js</code>, <code>sticky-headers.js</code>, <code>ui-errors.js</code></td><td>Serialized save states, measured scroll clearance and user-facing error normalization.</td></tr>
+                <tr><td>Page integration</td><td><code>app.js</code>, <code>workbench.js</code> and page CSS</td><td>Routes, data binding and tool composition, not alternative control implementations.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Native document structures such as paragraphs, lists and tables are not wrapped in unnecessary JavaScript abstractions. Interactive patterns and repeated UI geometry have a shared owner.</p>
+        </section>
+
+        <section class="ds-section" aria-labelledby="flows-heading">
+          <h2 class="section-title" id="flows-heading">Naming flows</h2>
+          <ol>
+            <li><strong>New project:</strong> first row opens style selection; Start making opens the naming dialog; confirmation atomically creates the project and first artwork.</li>
+            <li><strong>New artwork:</strong> first row opens the same dialog pattern; confirmation creates and opens a separate artwork document.</li>
+            <li><strong>Rename project:</strong> settings display the persisted name; Rename opens a prefilled dialog; a successful save updates that value.</li>
+            <li><strong>Rename artwork:</strong> the sidebar displays its persisted name; Rename opens a prefilled dialog; current drafts/references are flushed before the name is committed.</li>
+          </ol>
+          <p>Blank, whitespace-only and over-limit input stays in the dialog with an associated pixel error. Correcting it clears the stale validation state. A storage failure is separate: it preserves the valid input and offers retry through the same submit action.</p>
+        </section>
+
+        <section class="ds-section" aria-labelledby="research-heading">
+          <h2 class="section-title" id="research-heading">Research and judgment</h2>
+          <div class="audit-findings">
+            <article class="audit-finding">
+              <h3><a href="https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/">WAI: Modal dialog pattern</a></h3>
+              <p>The original guidance describes focus containment, initial and return focus, Escape, and choosing a safe initial action for an irreversible operation. Biscuit uses native modal behavior rather than inventing a focus-trap framework. The choice to ask names in dialogs comes from the product brief, not from a claim that all names must use modals.</p>
+            </article>
+            <article class="audit-finding">
+              <h3><a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Constraint_validation">MDN: Constraint validation</a></h3>
+              <p>The original guide distinguishes checking validity from reporting browser-owned validation UI, explains <code>novalidate</code>, and notes that programmatically assigned length violations need explicit handling. This supports the custom inline error implementation while retaining required/max-length semantics and storage-layer validation.</p>
+            </article>
+            <article class="audit-finding">
+              <h3><a href="https://www.w3.org/WAI/tutorials/forms/notifications/">WAI: Form notifications</a></h3>
+              <p>The guidance recommends clear, actionable feedback near the corresponding field and accessible associations for dynamically inserted errors. Biscuit applies that behavior without copying its example color scheme.</p>
+            </article>
+            <article class="audit-finding">
+              <h3><a href="https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html">WCAG 2.2: Target size</a></h3>
+              <p>The AA criterion specifies 24 by 24 CSS pixels with exceptions. Biscuit's 48px controls are a larger, consistent product choice. The visual 16px radio mark sits inside a larger interactive label; icon size and hit target are separate.</p>
+            </article>
+            <article class="audit-finding">
+              <h3><a href="https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html">WCAG 2.2: Focus not obscured</a></h3>
+              <p>The guidance identifies sticky content as a possible focus obstruction and includes scroll padding as a mitigation. Biscuit measures actual header/notice sizes instead of relying on a fixed chat offset.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="ds-section" aria-labelledby="validation-heading">
+          <h2 class="section-title" id="validation-heading">Validation scope</h2>
+          <p>Observed results apply to the local Chromium automation environment and disposable data, not every browser or device.</p>
+          <div class="audit-table-scroll" tabindex="0" role="region" aria-label="Cleanup validation results">
+            <table class="audit-table">
+              <thead><tr><th scope="col">Area</th><th scope="col">Observed coverage</th><th scope="col">Result</th></tr></thead>
+              <tbody>
+                <tr><td>Rails</td><td>Five ordinary page types at 1440px, 390px and 280px in light/dark: 30 combinations. Expected widths 880px, 342px and 232px.</td><td>Equal header/content rails; no page-level horizontal overflow.</td></tr>
+                <tr><td>Geometry</td><td>Dialog text frame, submit/cancel, style choices and shared controls.</td><td>48px default height; explicit variants remain separate.</td></tr>
+                <tr><td>Naming</td><td>All four flows; blank, whitespace, programmatic over-limit input, correction, cancellation and focus return.</td><td>46-assertion application lifecycle completed with no unhandled page errors.</td></tr>
+                <tr><td>Pending/failure</td><td>Deferred save, duplicate submit, Escape while busy, stable progress width, quota failures in creation/rename, draft retention and retry.</td><td>Focus retained; no duplicate action; valid names not marked invalid by operational failure; failed saves block navigation until recovery.</td></tr>
+                <tr><td>Saved data</td><td>Create, rename, notes/style save, chat/draft/reference reload, artwork isolation, backup download/import, confirmed deletion and stale-tab recovery.</td><td>Existing persistence paths retained; unrelated fixture project preserved.</td></tr>
+                <tr><td>Sticky/focus</td><td>Scrollable management pages, measured header/notice clearance, mobile chat and catalog scroll regions.</td><td>Headers remain available and scrolled fields clear them.</td></tr>
+                <tr><td>Catalog and report</td><td>18 component categories across three viewport widths and both themes: 108 combinations. Report checked at three widths.</td><td>No page or specimen-region overflow; report tables scroll within their own regions.</td></tr>
+                <tr><td>Source hygiene</td><td>Existing JavaScript syntax checks and patch whitespace checks; no new test framework or dependency.</td><td>No build pipeline introduced.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="audit-note">The stateful work above ran in isolated browser contexts. It did not create, rename, import or delete the user's live projects. The test fixtures and screenshots are not public project assets.</p>
+        </section>
+
+        <section class="ds-section" aria-labelledby="limits-heading">
+          <h2 class="section-title" id="limits-heading">Boundaries and remaining limitations</h2>
+          <ul>
+            <li><strong>Tool layouts:</strong> the editor is intentionally full bleed so the canvas can use the available space. The catalog has a navigation pane; its specimens share the rail within the remaining pane. These are documented exceptions, not another arbitrary settings width.</li>
+            <li><strong>User-agent UI:</strong> browser file choosers and the leave-page safety prompt cannot be pixel styled by a webpage. They remain native. Application name validation and fixed style choices no longer require browser popovers.</li>
+            <li><strong>Browser coverage:</strong> Safari, Firefox, real touch devices, software-keyboard behavior, screen-reader output and a formal accessibility conformance review were not verified here. Keyboard and viewport behavior in Chromium is not a substitute for those checks.</li>
+            <li><strong>Storage:</strong> data is still browser/profile/origin-specific, not cloud sync. Clearing site data, ending a private session or browser eviction can remove it. Backups remain important.</li>
+            <li><strong>Unsaved work:</strong> pending edits are preserved on the current page when storage fails, with retry and explicit conflict recovery. A crash or forced close can still lose work that never committed. No crash-proof claim is made.</li>
+            <li><strong>First artwork:</strong> project creation retains the existing valid default name, Untitled artwork. Rename is available through the shared dialog; the cleanup does not introduce an additional mandatory setup wizard.</li>
+            <li><strong>Product scope:</strong> a subsequent integration connects generation and image editing through the local Foundry backend. System-managed project instructions and local palette enforcement now constrain new outputs to the selected color budget, including black/white-only 1-bit. They do not reconstruct a native low-resolution sprite grid, remove a baked-in background or produce indexed PNG files. Old saved artwork is not rewritten. Animation and cloud account sync remain out of scope.</li>
+          </ul>
+          <p class="audit-rule">The catalog is the living reference. New UI should first reuse its tokens and factories; add a new component only when an actual product pattern needs one, and include its real states in the catalog.</p>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

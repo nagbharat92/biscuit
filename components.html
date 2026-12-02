@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="description" content="Biscuit's reusable pixel UI components.">
+    <title>Components | Biscuit</title>
+    <link rel="icon" href="data:,">
+    <link rel="preload" href="./fonts/Silkscreen-Regular.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="./design-system/tokens.css">
+    <link rel="stylesheet" href="./design-system/components.css">
+    <link rel="stylesheet" href="./library.css">
+    <script src="./library.js" type="module"></script>
+  </head>
+  <body>
+    <div class="component-library">
+      <aside class="library-sidebar">
+        <h2 class="library-label sticky-header">Components</h2>
+        <nav id="component-nav" aria-label="UI components"></nav>
+        <footer class="library-footer action-group">
+          <a class="pixel-button pixel-frame home-link" href="./">Home</a>
+          <a class="pixel-button pixel-frame" href="./design-system-audit.html">Audit report</a>
+        </footer>
+      </aside>
+      <main class="library-preview" aria-labelledby="component-title">
+        <h1 class="section-title sticky-header" id="component-title">Buttons</h1>
+        <div class="library-content-scroll">
+          <div class="preview-stage page-container page-content" id="component-preview"></div>
+        </div>
+        <p class="visually-hidden" id="library-announcement" role="status" aria-live="polite"></p>
+      </main>
+    </div>
+  </body>
+</html>
